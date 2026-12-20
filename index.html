@@ -225,7 +225,7 @@ details p{margin:10px 0;font-size:.9rem}
     <div class="safety">
       <strong>Stay safe first.</strong> Please don't climb onto the roof or a ladder in wind or rain.
       <ul>
-        <li>Take photos from the ground or a window: slates or tiles in the garden, gaps on the roof, a leaning chimney or a hanging gutter.</li>
+        <li>Take photos from the ground or a window: slates or tiles in the garden, gaps on the roof, a leaning chimney or a hanging gutter. Or don&#39;t bother with photos and we can do the full survey.</li>
         <li>Check the loft and ceilings for water. Put a bucket under any drips and move valuables.</li>
         <li>If water is coming through a light fitting, turn that circuit off at the fuse board.</li>
         <li>Then call or WhatsApp us the photos and your town. We'll tell you if it needs an emergency visit.</li>
@@ -529,7 +529,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
       if (ba.children.length === 1) ba.className += ' one';
       var m = document.createElement('div'); m.className = 'meta';
       var b = document.createElement('b'); b.textContent = j.description || j.type;
-      var s = document.createElement('span'); s.textContent = [j.type, j.town, j.date].filter(Boolean).join(' \u00b7 ');
+      var s = document.createElement('span'); s.textContent = [j.type, j.town].filter(Boolean).join(' \u00b7 ');
       m.appendChild(b); m.appendChild(s); card.appendChild(ba); card.appendChild(m); list.appendChild(card);
     });
   }
