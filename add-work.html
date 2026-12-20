@@ -46,6 +46,13 @@ button:disabled{opacity:.6}
 .job .btns .sec{background:#fff;color:var(--charcoal);border:1.5px solid #cfd6d9}
 .job .btns .del{background:#fff;color:#a33a00;border:1.5px solid #e2b9a1}
 .job .btns .del.sure{background:#a33a00;color:#fff}
+.cur{margin:0 0 10px}
+.cur:empty{display:none}
+.cur div{position:relative}
+.cur div.gone img{opacity:.25}
+.cur button{position:absolute;right:4px;top:4px;width:auto;min-height:0;padding:5px 8px;font-size:.75rem;border-radius:6px;background:#a33a00}
+.cur div.gone button{background:var(--bluegrey)}
+.editing{display:none;background:#fdf4ee;color:var(--orange);border:1.5px solid var(--orange);border-radius:12px;padding:12px 14px;font-weight:700;margin-bottom:14px}
 .ghost{background:#fff;color:var(--charcoal);border:1.5px solid #cfd6d9;min-height:50px;font-size:1rem}
 .hint{font-size:.88rem;color:#6b7174;margin-top:8px}
 </style>
@@ -54,6 +61,7 @@ button:disabled{opacity:.6}
 <header>Rockhaven: add job photos</header>
 <main>
 <form id="f">
+  <div class="editing" id="editing"></div>
   <div class="box">
     <h2>1. Type of job</h2>
     <div class="types">
@@ -66,11 +74,13 @@ button:disabled{opacity:.6}
   </div>
   <div class="box">
     <h2>2. Before photos</h2>
+    <div class="thumbs cur" id="curBefore"></div>
     <label class="pick">Add before photos<input type="file" id="before" accept="image/*" multiple></label>
     <div class="thumbs" id="beforeThumbs"></div>
   </div>
   <div class="box">
     <h2>3. After photos</h2>
+    <div class="thumbs cur" id="curAfter"></div>
     <label class="pick">Add after photos<input type="file" id="after" accept="image/*" multiple></label>
     <div class="thumbs" id="afterThumbs"></div>
   </div>
@@ -89,6 +99,7 @@ button:disabled{opacity:.6}
     <div class="hint">Only asked once on this phone.</div>
   </div>
   <button type="submit" id="go">Save job</button>
+  <button type="button" class="ghost" id="cancelEdit" style="display:none;margin-top:8px">Cancel editing</button>
   <div class="msg" id="msg"></div>
 </form>
 <div class="box" style="margin-top:22px">
@@ -149,6 +160,8 @@ var FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbzcTaJH2MfBquJesRSQ
     var state = el('span', j.show ? '' : 'hid', j.show ? 'On the website' : 'Hidden');
     info.appendChild(state);
     var btns = el('div', 'btns');
+    var edit = el('button', 'sec', 'Edit'); edit.type = 'button';
+    edit.addEventListener('click', function () { startEdit(j); });
     var hide = el('button', 'sec', j.show ? 'Hide' : 'Show'); hide.type = 'button';
     var del = el('button', 'del', 'Delete'); del.type = 'button';
     hide.addEventListener('click', function () {
@@ -174,7 +187,7 @@ var FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbzcTaJH2MfBquJesRSQ
         del.disabled = false; del.classList.remove('sure'); del.textContent = 'Delete'; jmsg('err', 'Not deleted: ' + err.message);
       });
     });
-    btns.appendChild(hide); btns.appendChild(del);
+    btns.appendChild(edit); btns.appendChild(hide); btns.appendChild(del);
     li.appendChild(img); li.appendChild(info); li.appendChild(btns);
     return li;
   }
@@ -196,6 +209,43 @@ var FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbzcTaJH2MfBquJesRSQ
       jmsg('err', 'Could not load: ' + err.message + '.'); loadBtn.textContent = 'Show my jobs';
     }).then(function () { loadBtn.disabled = false; });
   }
+  var editing = null, removed = [];
+  var editBanner = document.getElementById('editing'), cancelBtn = document.getElementById('cancelEdit');
+  function current(boxId, ids) {
+    var box = document.getElementById(boxId); box.innerHTML = '';
+    ids.forEach(function (id) {
+      var wrap = el('div'), img = el('img'), x = el('button', '', 'Remove'); x.type = 'button';
+      img.alt = ''; img.src = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w300';
+      x.addEventListener('click', function () {
+        var i = removed.indexOf(id);
+        if (i < 0) { removed.push(id); wrap.className = 'gone'; x.textContent = 'Undo'; }
+        else { removed.splice(i, 1); wrap.className = ''; x.textContent = 'Remove'; }
+      });
+      wrap.appendChild(img); wrap.appendChild(x); box.appendChild(wrap);
+    });
+  }
+  function startEdit(j) {
+    editing = j; removed = [];
+    document.getElementById('f').reset();
+    document.getElementById('beforeThumbs').innerHTML = ''; document.getElementById('afterThumbs').innerHTML = '';
+    [].forEach.call(document.querySelectorAll('input[name=jobType]'), function (r) { r.checked = r.value === j.type; });
+    document.getElementById('town').value = j.town || '';
+    document.getElementById('description').value = j.description || '';
+    document.getElementById('show').checked = !!j.show;
+    current('curBefore', j.before || []); current('curAfter', j.after || []);
+    editBanner.textContent = 'Editing: ' + j.type + (j.town ? ', ' + j.town : '') + ' (' + j.date + '). Tap Remove on a photo to take it off, or add new ones.';
+    editBanner.style.display = 'block'; cancelBtn.style.display = 'block'; go.textContent = 'Save changes';
+    msg.className = 'msg';
+    window.scrollTo(0, 0);
+  }
+  function endEdit() {
+    editing = null; removed = [];
+    document.getElementById('f').reset();
+    document.getElementById('beforeThumbs').innerHTML = ''; document.getElementById('afterThumbs').innerHTML = '';
+    document.getElementById('curBefore').innerHTML = ''; document.getElementById('curAfter').innerHTML = '';
+    editBanner.style.display = 'none'; cancelBtn.style.display = 'none'; go.textContent = 'Save job';
+  }
+  cancelBtn.addEventListener('click', function () { endEdit(); msg.className = 'msg'; });
   loadBtn.addEventListener('click', loadJobs);
   if (pin) loadJobs();
 
@@ -206,11 +256,12 @@ var FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbzcTaJH2MfBquJesRSQ
     if (!type) return show('err', 'Pick the type of job.');
     if (!p) return show('err', 'Enter the PIN.');
     var b = document.getElementById('before'), a = document.getElementById('after');
-    if (!b.files.length && !a.files.length) return show('err', 'Add at least one photo.');
-    go.disabled = true; go.textContent = 'Uploading...'; show('ok', 'Uploading photos, keep this page open.');
+    if (!editing && !b.files.length && !a.files.length) return show('err', 'Add at least one photo.');
+    var job = editing;
+    go.disabled = true; go.textContent = 'Saving...'; show('ok', 'Saving, keep this page open.');
     Promise.all([all(b), all(a)]).then(function (r) {
       return fetch(FORM_ENDPOINT, { method: 'POST', body: JSON.stringify({
-        action: 'addWork', pin: p, jobType: type,
+        action: job ? 'editJob' : 'addWork', id: job ? job.id : undefined, remove: job ? removed : undefined, pin: p, jobType: type,
         town: document.getElementById('town').value, description: document.getElementById('description').value,
         show: document.getElementById('show').checked, before: r[0], after: r[1]
       }) });
@@ -220,13 +271,12 @@ var FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbzcTaJH2MfBquJesRSQ
         throw new Error(res.error || 'Failed');
       }
       localStorage.setItem('rh_pin', p); pin = p; document.getElementById('pinBox').style.display = 'none';
-      document.getElementById('f').reset();
-      document.getElementById('beforeThumbs').innerHTML = ''; document.getElementById('afterThumbs').innerHTML = '';
-      show('ok', 'Saved. It will show on the website within a minute.');
+      endEdit();
+      show('ok', job ? 'Changes saved. The website updates within a minute.' : 'Saved. It will show on the website within a minute.');
       loadJobs();
     }).catch(function (err) {
       show('err', 'Not saved: ' + err.message + '. Check signal and try again.');
-    }).then(function () { go.disabled = false; go.textContent = 'Save job'; });
+    }).then(function () { go.disabled = false; go.textContent = editing ? 'Save changes' : 'Save job'; });
   });
 })();
 </script>
