@@ -33,6 +33,20 @@ button:disabled{opacity:.6}
 .msg{margin-top:12px;padding:14px;border-radius:10px;font-weight:600;display:none}
 .msg.ok{display:block;background:#eaf6ee;color:#1e5a32}
 .msg.err{display:block;background:#fdf0e8;color:#7a3300}
+.jobs{list-style:none;margin:0;padding:0}
+.job{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #e3e7e9}
+.job:first-child{border-top:0}
+.job img{width:64px;height:64px;object-fit:cover;border-radius:8px;background:var(--light);flex:none}
+.job .info{flex:1;min-width:0;font-size:.9rem}
+.job .info b{display:block}
+.job .info span{color:#6b7174;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.job .hid{color:var(--orange);font-weight:700}
+.job .btns{display:flex;flex-direction:column;gap:6px;flex:none}
+.job .btns button{width:84px;min-height:38px;font-size:.85rem;border-radius:8px}
+.job .btns .sec{background:#fff;color:var(--charcoal);border:1.5px solid #cfd6d9}
+.job .btns .del{background:#fff;color:#a33a00;border:1.5px solid #e2b9a1}
+.job .btns .del.sure{background:#a33a00;color:#fff}
+.ghost{background:#fff;color:var(--charcoal);border:1.5px solid #cfd6d9;min-height:50px;font-size:1rem}
 .hint{font-size:.88rem;color:#6b7174;margin-top:8px}
 </style>
 </head>
@@ -77,6 +91,13 @@ button:disabled{opacity:.6}
   <button type="submit" id="go">Save job</button>
   <div class="msg" id="msg"></div>
 </form>
+<div class="box" style="margin-top:22px">
+  <h2>My jobs</h2>
+  <div class="hint" style="margin:0 0 10px">Hide takes a job off the website but keeps it. Delete removes it and puts its photos in the Drive bin (you can restore them for 30 days).</div>
+  <ul class="jobs" id="jobs"></ul>
+  <button type="button" class="ghost" id="loadJobs">Show my jobs</button>
+  <div class="msg" id="jobsMsg"></div>
+</div>
 </main>
 <script>
 var FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbzcTaJH2MfBquJesRSQLWjesCzcLqciK-k1vbMHYZI46RgNDonxhch_9GJK7gmZRctfVA/exec";
@@ -112,6 +133,72 @@ var FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbzcTaJH2MfBquJesRSQ
   }
   function all(input) { return Promise.all([].slice.call(input.files, 0, 6).map(shrink)).then(function (a) { return a.filter(Boolean); }); }
 
+  var jobsEl = document.getElementById('jobs'), jobsMsg = document.getElementById('jobsMsg'), loadBtn = document.getElementById('loadJobs');
+  function jmsg(cls, t) { jobsMsg.className = 'msg ' + cls; jobsMsg.textContent = t; }
+  function post(body) {
+    return fetch(FORM_ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+  }
+  function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
+  function jobRow(j, p) {
+    var li = el('li', 'job');
+    var img = el('img'); img.alt = ''; img.loading = 'lazy';
+    if (j.thumb) img.src = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(j.thumb) + '=w200';
+    var info = el('div', 'info');
+    info.appendChild(el('b', '', j.type + (j.town ? ', ' + j.town : '')));
+    info.appendChild(el('span', '', j.date + (j.description ? ' · ' + j.description : '')));
+    var state = el('span', j.show ? '' : 'hid', j.show ? 'On the website' : 'Hidden');
+    info.appendChild(state);
+    var btns = el('div', 'btns');
+    var hide = el('button', 'sec', j.show ? 'Hide' : 'Show'); hide.type = 'button';
+    var del = el('button', 'del', 'Delete'); del.type = 'button';
+    hide.addEventListener('click', function () {
+      hide.disabled = true;
+      post({ action: 'setShow', pin: p, id: j.id, show: !j.show }).then(function (res) {
+        if (!res.ok) throw new Error(res.error || 'Failed');
+        j.show = !j.show; hide.textContent = j.show ? 'Hide' : 'Show';
+        state.className = j.show ? '' : 'hid'; state.textContent = j.show ? 'On the website' : 'Hidden';
+      }).catch(function (err) { jmsg('err', 'Not changed: ' + err.message); }).then(function () { hide.disabled = false; });
+    });
+    var armed = null;
+    del.addEventListener('click', function () {
+      if (!armed) {
+        del.classList.add('sure'); del.textContent = 'Sure?';
+        armed = setTimeout(function () { armed = null; del.classList.remove('sure'); del.textContent = 'Delete'; }, 4000);
+        return;
+      }
+      clearTimeout(armed); armed = null; del.disabled = true; del.textContent = 'Deleting';
+      post({ action: 'deleteJob', pin: p, id: j.id }).then(function (res) {
+        if (!res.ok) throw new Error(res.error || 'Failed');
+        li.remove(); jmsg('ok', 'Deleted. The photos are in the Drive bin for 30 days.');
+      }).catch(function (err) {
+        del.disabled = false; del.classList.remove('sure'); del.textContent = 'Delete'; jmsg('err', 'Not deleted: ' + err.message);
+      });
+    });
+    btns.appendChild(hide); btns.appendChild(del);
+    li.appendChild(img); li.appendChild(info); li.appendChild(btns);
+    return li;
+  }
+  function loadJobs() {
+    var p = pin || document.getElementById('pin').value.trim();
+    if (!p) { jmsg('err', 'Enter the PIN above first.'); return; }
+    loadBtn.disabled = true; loadBtn.textContent = 'Loading...'; jobsMsg.className = 'msg';
+    post({ action: 'myJobs', pin: p }).then(function (res) {
+      if (!res.ok) {
+        if (res.error === 'Wrong PIN') { localStorage.removeItem('rh_pin'); pin = null; document.getElementById('pinBox').style.display = ''; }
+        throw new Error(res.error || 'Failed');
+      }
+      localStorage.setItem('rh_pin', p); pin = p; document.getElementById('pinBox').style.display = 'none';
+      jobsEl.innerHTML = '';
+      res.jobs.forEach(function (j) { jobsEl.appendChild(jobRow(j, p)); });
+      if (!res.jobs.length) jmsg('ok', 'No jobs yet.');
+      loadBtn.textContent = 'Refresh list';
+    }).catch(function (err) {
+      jmsg('err', 'Could not load: ' + err.message + '.'); loadBtn.textContent = 'Show my jobs';
+    }).then(function () { loadBtn.disabled = false; });
+  }
+  loadBtn.addEventListener('click', loadJobs);
+  if (pin) loadJobs();
+
   document.getElementById('f').addEventListener('submit', function (e) {
     e.preventDefault();
     var type = (document.querySelector('input[name=jobType]:checked') || {}).value;
@@ -136,6 +223,7 @@ var FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbzcTaJH2MfBquJesRSQ
       document.getElementById('f').reset();
       document.getElementById('beforeThumbs').innerHTML = ''; document.getElementById('afterThumbs').innerHTML = '';
       show('ok', 'Saved. It will show on the website within a minute.');
+      loadJobs();
     }).catch(function (err) {
       show('err', 'Not saved: ' + err.message + '. Check signal and try again.');
     }).then(function () { go.disabled = false; go.textContent = 'Save job'; });
