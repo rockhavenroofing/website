@@ -536,7 +536,9 @@ document.getElementById('yr').textContent = new Date().getFullYear();
   fetch(FORM_ENDPOINT + '?action=work').then(function (r) { return r.json(); }).then(function (res) {
     var items = (res && res.items) || [];
     if (!items.length) return;
-    var types = items.map(function (j) { return j.type; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+    var order = ['Storm damage', 'Roof repairs', 'Chimneys', 'Gutters & downpipes', 'Home maintenance'];
+    var types = items.map(function (j) { return j.type; }).filter(function (v, i, a) { return a.indexOf(v) === i; })
+      .sort(function (x, y) { return (order.indexOf(x) + 99) % 99 - (order.indexOf(y) + 99) % 99; });
     if (types.length > 1) ['All'].concat(types).forEach(function (t, i) {
       var c = document.createElement('button'); c.type = 'button'; c.className = 'chip' + (i ? '' : ' on'); c.textContent = t;
       c.addEventListener('click', function () {
