@@ -73,15 +73,15 @@ button:disabled{opacity:.6}
     </div>
   </div>
   <div class="box">
-    <h2>2. Before photos</h2>
+    <h2>2. Before photo</h2>
     <div class="thumbs cur" id="curBefore"></div>
-    <label class="pick">Add before photos<input type="file" id="before" accept="image/*" multiple></label>
+    <label class="pick">Add before photo<input type="file" id="before" accept="image/*"></label>
     <div class="thumbs" id="beforeThumbs"></div>
   </div>
   <div class="box">
-    <h2>3. After photos</h2>
+    <h2>3. After photo</h2>
     <div class="thumbs cur" id="curAfter"></div>
-    <label class="pick">Add after photos<input type="file" id="after" accept="image/*" multiple></label>
+    <label class="pick">Add after photo<input type="file" id="after" accept="image/*"></label>
     <div class="thumbs" id="afterThumbs"></div>
   </div>
   <div class="box">
@@ -117,16 +117,22 @@ var FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbzcTaJH2MfBquJesRSQ
   if (pin) document.getElementById('pinBox').style.display = 'none';
   var msg = document.getElementById('msg'), go = document.getElementById('go');
   function show(cls, t) { msg.className = 'msg ' + cls; msg.textContent = t; }
-  function thumbs(input, box) {
+  function thumbs(input, box, curId) {
     input.addEventListener('change', function () {
       box.innerHTML = '';
-      [].slice.call(input.files, 0, 6).forEach(function (file) {
+      if (editing && input.files.length) {
+        // One photo per section: a new photo replaces the current one.
+        [].forEach.call(document.querySelectorAll('#' + curId + ' div'), function (w) {
+          if (w.className !== 'gone') w.querySelector('button').click();
+        });
+      }
+      [].slice.call(input.files, 0, 1).forEach(function (file) {
         var i = document.createElement('img'); i.src = URL.createObjectURL(file); box.appendChild(i);
       });
     });
   }
-  thumbs(document.getElementById('before'), document.getElementById('beforeThumbs'));
-  thumbs(document.getElementById('after'), document.getElementById('afterThumbs'));
+  thumbs(document.getElementById('before'), document.getElementById('beforeThumbs'), 'curBefore');
+  thumbs(document.getElementById('after'), document.getElementById('afterThumbs'), 'curAfter');
   function shrink(file) {
     return new Promise(function (resolve) {
       var img = new Image(), url = URL.createObjectURL(file);
@@ -142,7 +148,7 @@ var FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbzcTaJH2MfBquJesRSQ
       img.src = url;
     });
   }
-  function all(input) { return Promise.all([].slice.call(input.files, 0, 6).map(shrink)).then(function (a) { return a.filter(Boolean); }); }
+  function all(input) { return Promise.all([].slice.call(input.files, 0, 1).map(shrink)).then(function (a) { return a.filter(Boolean); }); }
 
   var jobsEl = document.getElementById('jobs'), jobsMsg = document.getElementById('jobsMsg'), loadBtn = document.getElementById('loadJobs');
   function jmsg(cls, t) { jobsMsg.className = 'msg ' + cls; jobsMsg.textContent = t; }
@@ -233,7 +239,7 @@ var FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbzcTaJH2MfBquJesRSQ
     document.getElementById('description').value = j.description || '';
     document.getElementById('show').checked = !!j.show;
     current('curBefore', j.before || []); current('curAfter', j.after || []);
-    editBanner.textContent = 'Editing: ' + j.type + (j.town ? ', ' + j.town : '') + ' (' + j.date + '). Tap Remove on a photo to take it off, or add new ones.';
+    editBanner.textContent = 'Editing: ' + j.type + (j.town ? ', ' + j.town : '') + ' (' + j.date + '). Adding a new photo replaces the current one.';
     editBanner.style.display = 'block'; cancelBtn.style.display = 'block'; go.textContent = 'Save changes';
     msg.className = 'msg';
     window.scrollTo(0, 0);
@@ -256,7 +262,7 @@ var FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbzcTaJH2MfBquJesRSQ
     if (!type) return show('err', 'Pick the type of job.');
     if (!p) return show('err', 'Enter the PIN.');
     var b = document.getElementById('before'), a = document.getElementById('after');
-    if (!editing && !b.files.length && !a.files.length) return show('err', 'Add at least one photo.');
+    if (!editing && !b.files.length && !a.files.length) return show('err', 'Add a before or after photo.');
     var job = editing;
     go.disabled = true; go.textContent = 'Saving...'; show('ok', 'Saving, keep this page open.');
     Promise.all([all(b), all(a)]).then(function (r) {
