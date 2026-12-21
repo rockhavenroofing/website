@@ -4,17 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Storm Damage &amp; Roof Repairs Co. Antrim | Rockhaven Roofing &amp; Maintenance</title>
-<meta name="description" content="Storm damage and emergency roof repairs across Antrim, Ballymena, Ballyclare, Newtownabbey, Belfast and Co. Antrim. Slates, tiles, chimneys and gutters. Local roofer based in Antrim. Call or WhatsApp 07899 318819.">
+<meta name="description" content="Storm damage and roof repairs across Co. Antrim: Antrim, Ballymena, Ballyclare, Newtownabbey and Belfast. Slates, chimneys, gutters. Call or WhatsApp 07899 318819.">
 <link rel="canonical" href="https://www.rockhavenroofing.co.uk/">
 <meta name="theme-color" content="#333333">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Rockhaven Roofing &amp; Maintenance">
+<meta property="og:locale" content="en_GB">
 <meta property="og:url" content="https://www.rockhavenroofing.co.uk/">
 <meta property="og:title" content="Storm damage? Roof repairs across Co. Antrim | Rockhaven Roofing">
 <meta property="og:description" content="Slipped slates, leaks, chimneys and gutters. Local roofer based in Antrim. Call or WhatsApp 07899 318819.">
 <meta property="og:image" content="https://www.rockhavenroofing.co.uk/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rockhaven Roofing &amp; Maintenance logo">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 248.2 248.2' width='512' height='512'%3E%3Cg transform='translate%28124.1 124.1%29 scale%281.0%29'%3E%3Cellipse cx='0' cy='0' rx='58.2' ry='120.1' fill='%23333333' transform='rotate%280%29'/%3E%3Cellipse cx='0' cy='0' rx='58.2' ry='120.1' fill='%23607D8B' transform='rotate%28-45%29'/%3E%3Cellipse cx='0' cy='0' rx='58.2' ry='120.1' fill='%23CC5500' transform='rotate%2845%29'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -26,7 +33,10 @@
   "url": "https://www.rockhavenroofing.co.uk/",
   "telephone": "+447899318819",
   "email": "info@rockhavenroofing.co.uk",
+  "@id": "https://www.rockhavenroofing.co.uk/#business",
   "image": "https://www.rockhavenroofing.co.uk/share.png",
+  "logo": "https://www.rockhavenroofing.co.uk/favicon-512.png",
+  "description": "Local roofer based in Antrim. Storm damage and roof repairs, chimneys, gutters and home maintenance across Co. Antrim.",
   "address": { "@type": "PostalAddress", "addressLocality": "Antrim", "addressRegion": "Co. Antrim", "addressCountry": "GB" },
   "areaServed": ["Antrim", "Randalstown", "Ballymena", "Ballyclare", "Newtownabbey", "Belfast", "County Antrim"],
   "sameAs": ["https://www.facebook.com/rockhavenroofing/", "https://www.instagram.com/rockhavenroofing/"]
@@ -521,10 +531,10 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 (function () {
   if (FORM_ENDPOINT.indexOf('/exec') === -1) return;
   var list = document.getElementById('workList'), chips = document.getElementById('workChips');
-  var img = function (id) { return 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w900'; };
-  function fig(id, label, cls) {
+  var img = function (id) { return 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w700'; };
+  function fig(id, label, cls, alt) {
     var f = document.createElement('figure'); f.className = cls;
-    var i = document.createElement('img'); i.src = img(id); i.loading = 'lazy'; i.alt = label;
+    var i = document.createElement('img'); i.src = img(id); i.loading = 'lazy'; i.alt = alt || label;
     var c = document.createElement('figcaption'); c.textContent = label;
     f.appendChild(i); f.appendChild(c); return f;
   }
@@ -533,8 +543,8 @@ document.getElementById('yr').textContent = new Date().getFullYear();
     items.filter(function (j) { return !type || j.type === type; }).forEach(function (j) {
       var card = document.createElement('article'); card.className = 'job';
       var ba = document.createElement('div'); ba.className = 'ba';
-      if (j.before[0]) ba.appendChild(fig(j.before[0], 'Before', 'before'));
-      if (j.after[0]) ba.appendChild(fig(j.after[0], 'After', 'after'));
+      if (j.before[0]) ba.appendChild(fig(j.before[0], 'Before', 'before', 'Before: ' + (j.description || j.type) + (j.town ? ' (' + j.town + ')' : '')));
+      if (j.after[0]) ba.appendChild(fig(j.after[0], 'After', 'after', 'After: ' + (j.description || j.type) + (j.town ? ' (' + j.town + ')' : '')));
       if (ba.children.length === 1) ba.className += ' one';
       var m = document.createElement('div'); m.className = 'meta';
       var b = document.createElement('b'); b.textContent = j.description || j.type;
