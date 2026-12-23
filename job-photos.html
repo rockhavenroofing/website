@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Job photos | Rockhaven</title>
+<meta name="theme-color" content="#333333">
+<meta name="apple-mobile-web-app-title" content="Job photos">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 248.2 248.2' width='512' height='512'%3E%3Cg transform='translate%28124.1 124.1%29 scale%281.0%29'%3E%3Cellipse cx='0' cy='0' rx='58.2' ry='120.1' fill='%23333333' transform='rotate%280%29'/%3E%3Cellipse cx='0' cy='0' rx='58.2' ry='120.1' fill='%23607D8B' transform='rotate%28-45%29'/%3E%3Cellipse cx='0' cy='0' rx='58.2' ry='120.1' fill='%23CC5500' transform='rotate%2845%29'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{--charcoal:#333333;--bluegrey:#607D8B;--orange:#CC5500;--light:#F4F6F7;--line:#cfd6d9}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--charcoal);background:var(--light);font-size:17px;line-height:1.4}
+header{background:var(--charcoal);color:#fff;padding:16px 18px;font-weight:800;font-size:1.15rem;display:flex;justify-content:space-between;align-items:center}
+header a{color:#fff;font-weight:600;font-size:.88rem}
+main{max-width:560px;margin:0 auto;padding:18px 18px 40px}
+.box{background:#fff;border-radius:14px;padding:18px;margin-bottom:14px;border:1px solid #e3e7e9}
+h2{font-size:1.05rem;margin:0 0 12px}
+input[type=text],input[type=password],textarea{display:block;width:100%;font:inherit;font-size:16px;color:inherit;padding:13px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:10px}
+textarea{min-height:92px;margin-bottom:0}
+label.t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px}
+.hint{font-size:.9rem;color:#5b6266;margin:8px 0 0}
+.opts{display:grid;gap:8px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opts label{position:relative;display:flex;align-items:center;min-height:52px;border:2px solid var(--line);border-radius:12px;font-weight:700;padding:9px 13px;cursor:pointer}
+.opts.two label{justify-content:center;text-align:center}
+.opts input{position:absolute;opacity:0}
+.opts label small{display:block;font-weight:400;color:#5b6266;font-size:.86rem}
+.opts label:has(input:checked){border-color:var(--orange);background:#fdf4ee}
+.opts label:has(input:focus-visible),button:focus-visible,.pick:focus-within{outline:3px solid var(--bluegrey);outline-offset:2px}
+.pick{display:block;text-align:center;padding:20px;border:2px dashed #b9c3c7;border-radius:12px;font-weight:700;cursor:pointer;background:var(--light)}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.grid button{position:relative;padding:0;min-height:0;aspect-ratio:1;border:0;border-radius:8px;overflow:hidden;background:var(--line)}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}
+.grid .on{box-shadow:0 0 0 4px var(--orange)}
+.grid span{position:absolute;left:0;right:0;bottom:0;background:var(--orange);color:#fff;font-size:.8rem;font-weight:800;padding:4px}
+button{width:100%;min-height:58px;border:0;border-radius:12px;background:var(--orange);color:#fff;font:inherit;font-weight:800;font-size:1.1rem;cursor:pointer}
+button:disabled{opacity:.6}
+.ghost{background:#fff;color:var(--charcoal);border:1.5px solid var(--line);min-height:50px;font-size:1rem}
+.msg{margin-top:12px;padding:14px;border-radius:10px;font-weight:600;background:#fdf0e8;color:#7a3300}
+.bar{height:14px;border-radius:7px;background:#e3e7e9;overflow:hidden;margin:14px 0 8px}
+.bar i{display:block;height:100%;width:0;background:var(--orange);transition:width .2s}
+.big{font-size:1.45rem;font-weight:800;line-height:1.2;margin:0 0 10px}
+.safe{border:2px solid #1e5a32}.safe .big{color:#1e5a32}
+.stop{border:2px solid #a33a00}.stop .big{color:#a33a00}
+ol{margin:10px 0 0;padding-left:22px}li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<header>Job photos <a href="/add-work">Edit website jobs</a></header>
+<main>
+<form id="f" novalidate>
+  <div class="box" id="pinBox">
+    <h2>PIN</h2>
+    <input type="password" id="pin" inputmode="numeric" autocomplete="off" aria-label="PIN" placeholder="6-digit PIN">
+    <p class="hint">Only asked once on this phone.</p>
+  </div>
+  <div class="box">
+    <h2>1. Which job?</h2>
+    <div class="opts" id="jobList"><label><input type="radio" name="job" value="new" checked><span>New job</span></label></div>
+    <div id="newJob" style="margin-top:14px">
+      <label class="t" for="address">Address (private, never on the website)</label>
+      <input type="text" id="address" maxlength="120" autocomplete="off" placeholder="12 Example Road">
+      <label class="t" for="town">Town (this is what the website shows)</label>
+      <input type="text" id="town" maxlength="60" autocomplete="off" placeholder="Antrim">
+      <label class="t" for="customer">Customer name (private, optional)</label>
+      <input type="text" id="customer" maxlength="100" autocomplete="off">
+      <label class="t">Type of job</label>
+      <div class="opts two">
+        <label><input type="radio" name="jobType" value="Storm damage">Storm damage</label>
+        <label><input type="radio" name="jobType" value="Roof repairs">Roof repairs</label>
+        <label><input type="radio" name="jobType" value="Chimneys">Chimneys</label>
+        <label><input type="radio" name="jobType" value="Gutters &amp; downpipes">Gutters &amp; downpipes</label>
+        <label><input type="radio" name="jobType" value="Home maintenance">Home maintenance</label>
+      </div>
+    </div>
+  </div>
+  <div class="box">
+    <h2>2. All the photos</h2>
+    <label class="pick"><span id="pickText">Choose photos</span><input type="file" id="photos" accept="image/*" multiple></label>
+    <p class="hint" id="tapHint" hidden></p>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="box" id="webBox">
+    <h2>3. Website</h2>
+    <label class="t" for="note">What did you do? Tap the mic on your keyboard and say it</label>
+    <textarea id="note" maxlength="400" placeholder="Repointed the chimney stack, leak stopped"></textarea>
+    <div class="opts" style="margin-top:12px">
+      <label><input type="radio" name="web" value="claude" checked><span>Claude writes it up first<small>Goes live once you've said yes to the words</small></span></label>
+      <label><input type="radio" name="web" value="now"><span>Put it live now<small>Uses your words exactly as they are</small></span></label>
+      <label><input type="radio" name="web" value="no"><span>Vault only<small>Nothing goes on the website</small></span></label>
+    </div>
+    <p class="hint">Don't pick a before or after photo that shows a house number, a car reg or a person.</p>
+  </div>
+  <button type="submit" id="go">Save to vault</button>
+  <div class="msg" id="msg" role="alert" hidden></div>
+</form>
+<section id="run" class="box" hidden aria-live="polite">
+  <p class="big" id="runTitle"></p>
+  <div class="bar" id="barBox"><i id="bar"></i></div>
+  <div id="runText"></div>
+  <button type="button" id="retry" style="margin-top:14px" hidden>Try again</button>
+  <button type="button" id="another" class="ghost" style="margin-top:14px" hidden>Add another job</button>
+</section>
+</main>
+<script>
+var FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbzcTaJH2MfBquJesRSQLWjesCzcLqciK-k1vbMHYZI46RgNDonxhch_9GJK7gmZRctfVA/exec";
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function el(tag, text) { var x = document.createElement(tag); if (text != null) x.textContent = text; return x; }
+  function picked(name) { return (document.querySelector('input[name=' + name + ']:checked') || {}).value; }
+  var pin = localStorage.getItem('rh_pin');
+  $('pinBox').hidden = !!pin;
+  var photos = [], jobs = {}, before = null, after = null, run = null;
+
+  function post(body) {
+    body.pin = pin;
+    return fetch(FORM_ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (res) {
+      if (res.ok) return res;
+      if (res.error === 'Wrong PIN') { localStorage.removeItem('rh_pin'); pin = null; $('pinBox').hidden = false; }
+      throw new Error(res.error || 'Something went wrong');
+    });
+  }
+  function complain(text) { $('msg').textContent = text; $('msg').hidden = !text; }
+
+  /* Recent jobs, so a second visit goes in the same folder */
+  function loadJobs() {
+    if (!pin) return;
+    post({ action: 'vaultJobs' }).then(function (res) {
+      [].forEach.call(document.querySelectorAll('.old'), function (x) { x.remove(); });
+      res.jobs.slice(0, 5).forEach(function (j) {
+        jobs[j.id] = j;
+        var l = el('label'), i = el('input'), s = el('span', j.address + ', ' + j.town);
+        l.className = 'old'; i.type = 'radio'; i.name = 'job'; i.value = j.id;
+        s.appendChild(el('small', j.jobType + ', ' + j.date + ', ' + j.photos + ' photos'));
+        l.appendChild(i); l.appendChild(s); $('jobList').appendChild(l);
+      });
+    }).catch(function (e) { if (!pin) complain(e.message + '. Enter it again above.'); });
+  }
+  $('jobList').addEventListener('change', layout);
+  function layout() {
+    var j = jobs[picked('job')];
+    $('newJob').hidden = !!j;
+    $('webBox').hidden = !!j && j.website !== 'No';
+    draw();
+  }
+
+  /* Photos: pick them all, then tap the before and the after */
+  $('photos').addEventListener('change', function () {
+    photos.forEach(function (p) { URL.revokeObjectURL(p.url); });
+    photos = [].map.call($('photos').files, function (f) { return { file: f, url: URL.createObjectURL(f), safe: false }; });
+    before = after = null; draw();
+  });
+  function draw() {
+    var web = !$('webBox').hidden, grid = $('grid');
+    grid.innerHTML = '';
+    $('pickText').textContent = photos.length ? photos.length + ' chosen. Tap to change' : 'Choose photos';
+    $('tapHint').hidden = !photos.length || !web;
+    $('tapHint').textContent = !before ? 'Now tap your best BEFORE photo.' : !after ? 'Now tap your best AFTER photo.' : 'Before and after picked. Tap one to undo it.';
+    photos.forEach(function (p, n) {
+      var b = el('button'), img = el('img'), tag = !web ? '' : p === before ? 'BEFORE' : p === after ? 'AFTER' : '';
+      b.type = 'button'; img.src = p.url; img.alt = 'Photo ' + (n + 1); b.appendChild(img);
+      if (tag) { b.className = 'on'; b.appendChild(el('span', tag)); }
+      b.addEventListener('click', function () {
+        if (p === before) before = null; else if (p === after) after = null;
+        else if (!before) before = p; else after = p;
+        draw();
+      });
+      grid.appendChild(b);
+    });
+  }
+
+  function original(file) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(String(r.result).split(',')[1]); };
+      r.onerror = function () { reject(new Error('Could not read ' + file.name)); };
+      r.readAsDataURL(file);
+    });
+  }
+  /* Website copy: smaller, and redrawn so the photo's hidden GPS location is gone */
+  function webCopy(p) {
+    if (!p) return Promise.resolve([]);
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve([{ data: c.toDataURL('image/jpeg', 0.82).split(',')[1] }]);
+      };
+      img.onerror = function () { reject(new Error('Could not open the photo for the website')); };
+      img.src = p.url;
+    });
+  }
+
+  $('f').addEventListener('submit', function (e) {
+    e.preventDefault(); complain('');
+    pin = pin || $('pin').value.trim();
+    var j = jobs[picked('job')], web = $('webBox').hidden ? 'no' : picked('web');
+    if (!pin) return complain('Enter the PIN.');
+    if (!j && (!$('address').value.trim() || !$('town').value.trim())) return complain('Fill in the address and town.');
+    if (!j && !picked('jobType')) return complain('Pick the type of job.');
+    if (!photos.length) return complain('Choose the photos.');
+    if (web !== 'no' && !before && !after) return complain('Tap a before or after photo, or pick "Vault only".');
+    if (web === 'now' && !$('note').value.trim()) return complain('Say what you did, or let Claude write it.');
+    run = { id: j ? j.id : 'job-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10), started: !!j, web: web };
+    $('f').hidden = true; $('run').hidden = false; window.scrollTo(0, 0);
+    go();
+  });
+
+  function progress() {
+    var done = photos.filter(function (p) { return p.safe; }).length;
+    $('bar').style.width = Math.round(100 * done / photos.length) + '%';
+    $('runText').textContent = done + ' of ' + photos.length + ' safe. Keep this page open.';
+  }
+  function state(cls, title) { $('run').className = 'box ' + cls; $('runTitle').textContent = title; }
+
+  function go() {
+    state('', 'Saving to the vault'); $('barBox').hidden = false; $('retry').hidden = $('another').hidden = true; progress();
+    var start = run.started ? Promise.resolve() : post({ action: 'vaultStart', id: run.id, address: $('address').value, town: $('town').value,
+      customer: $('customer').value, jobType: picked('jobType') }).then(function () { run.started = true; localStorage.setItem('rh_pin', pin); $('pinBox').hidden = true; });
+    start.then(function () {
+      var queue = photos.filter(function (p) { return !p.safe; }), firstError = null;
+      function worker() {
+        var p = queue.shift();
+        if (!p) return Promise.resolve();
+        return original(p.file).then(function (data) {
+          return post({ action: 'vaultPhoto', id: run.id, name: p.file.name, type: p.file.type, size: p.file.size, data: data });
+        }).then(function (res) {
+          if (res.size !== p.file.size) throw new Error('A photo did not save properly');
+          p.safe = true; progress();
+        }).catch(function (e) { firstError = firstError || e; }).then(worker);
+      }
+      return Promise.all([worker(), worker()]).then(function () { if (firstError) throw firstError; });
+    }).then(function () {
+      $('runText').textContent = 'Photos are in. Finishing off.';
+      return run.web === 'no' ? [[], []] : Promise.all([webCopy(before), webCopy(after)]);
+    }).then(function (w) {
+      return post({ action: 'vaultFinish', id: run.id, note: $('webBox').hidden ? '' : $('note').value, website: run.web, before: w[0], after: w[1] });
+    }).then(function (res) {
+      var n = photos.length;
+      state('safe', n === 1 ? 'Your photo is safe in the vault' : 'All ' + n + ' photos are safe in the vault');
+      $('barBox').hidden = true;
+      var t = $('runText'); t.textContent = '';
+      t.appendChild(el('div', run.web === 'now' ? 'It will show on the website within a minute.' : run.web === 'claude' ? 'Claude will write it up and check the words with you.' : 'Nothing was put on the website.'));
+      var h = el('p', 'You can clear them off your phone now:'); h.style.cssText = 'font-weight:700;margin:14px 0 0'; t.appendChild(h);
+      var ol = el('ol');
+      ['Open Photos, tap Select, and pick ' + (n === 1 ? 'that photo' : 'those ' + n + ' photos') + '.', 'Tap the bin. iPhone keeps them for 30 days in Recently Deleted.', 'Need the space today? Empty Recently Deleted too.']
+        .forEach(function (x) { ol.appendChild(el('li', x)); });
+      t.appendChild(ol);
+      $('another').hidden = false;
+    }).catch(function (e) {
+      var left = photos.filter(function (p) { return !p.safe; }).length;
+      state('stop', left ? 'Stop. Don\'t delete anything yet' : 'Photos are safe, but the last step failed');
+      $('runText').textContent = (left ? left + ' of ' + photos.length + ' not saved. ' : '') + (e instanceof TypeError ? 'No signal' : e.message) +
+        '. Tap Try again when you have signal. It carries on from where it stopped.';
+      if (!pin) { state('stop', 'Wrong PIN'); $('runText').textContent = 'Nothing was saved. Go back and enter the PIN again.'; $('f').hidden = false; $('run').hidden = true; complain('Wrong PIN. Enter it again above.'); return; }
+      $('retry').hidden = false;
+    });
+  }
+  $('retry').addEventListener('click', go);
+  $('another').addEventListener('click', function () { location.reload(); });
+  window.addEventListener('beforeunload', function (e) {
+    if (run && !$('barBox').hidden) e.preventDefault();
+  });
+  loadJobs();
+})();
+</script>
+</body>
+</html>
