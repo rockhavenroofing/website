@@ -61,6 +61,7 @@ ol{margin:10px 0 0;padding-left:22px}li{margin-bottom:6px}
   </div>
   <div class="box">
     <h2>1. Which job?</h2>
+    <input type="text" id="findJob" placeholder="Find an earlier job: name, address or type" aria-label="Find an earlier job by name, address or job type" autocomplete="off" hidden>
     <div class="opts" id="jobList"><label><input type="radio" name="job" value="new" checked><span>New job</span></label></div>
     <div id="newJob" style="margin-top:14px">
       <label class="t" for="address">Address (private, never on the website)</label>
@@ -115,7 +116,7 @@ var FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbzcTaJH2MfBquJesRSQ
   function picked(name) { return (document.querySelector('input[name=' + name + ']:checked') || {}).value; }
   var pin = localStorage.getItem('rh_pin');
   $('pinBox').hidden = !!pin;
-  var photos = [], jobs = {}, before = null, after = null, run = null;
+  var photos = [], jobs = {}, recent = [], before = null, after = null, run = null;
 
   function post(body) {
     body.pin = pin;
@@ -131,16 +132,26 @@ var FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbzcTaJH2MfBquJesRSQ
   function loadJobs() {
     if (!pin) return;
     post({ action: 'vaultJobs' }).then(function (res) {
-      [].forEach.call(document.querySelectorAll('.old'), function (x) { x.remove(); });
-      res.jobs.slice(0, 5).forEach(function (j) {
-        jobs[j.id] = j;
-        var l = el('label'), i = el('input'), s = el('span', j.address + ', ' + j.town);
-        l.className = 'old'; i.type = 'radio'; i.name = 'job'; i.value = j.id;
-        s.appendChild(el('small', j.jobType + ', ' + j.date + ', ' + j.photos + ' photos'));
-        l.appendChild(i); l.appendChild(s); $('jobList').appendChild(l);
-      });
+      recent = res.jobs;
+      $('findJob').hidden = recent.length < 4;
+      showJobs();
     }).catch(function (e) { if (!pin) complain(e.message + '. Enter it again above.'); });
   }
+  function showJobs() {
+    var words = $('findJob').value.toLowerCase().split(/\s+/), chosen = picked('job');
+    [].forEach.call(document.querySelectorAll('.old'), function (x) { x.remove(); });
+    recent.filter(function (j) {
+      var text = [j.customer, j.address, j.town, j.jobType].join(' ').toLowerCase();
+      return j.id === chosen || words.every(function (w) { return text.indexOf(w) > -1; });
+    }).slice(0, 5).forEach(function (j) {
+      jobs[j.id] = j;
+      var l = el('label'), i = el('input'), s = el('span', j.address + ', ' + j.town);
+      l.className = 'old'; i.type = 'radio'; i.name = 'job'; i.value = j.id; i.checked = j.id === chosen;
+      s.appendChild(el('small', (j.customer ? j.customer + ', ' : '') + j.jobType + ', ' + j.date + ', ' + j.photos + ' photos'));
+      l.appendChild(i); l.appendChild(s); $('jobList').appendChild(l);
+    });
+  }
+  $('findJob').addEventListener('input', showJobs);
   $('jobList').addEventListener('change', layout);
   function layout() {
     var j = jobs[picked('job')];
