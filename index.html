@@ -170,6 +170,23 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--bluegrey
 .job .meta b{display:block}
 .job .meta span{color:#6b7174;font-size:.92rem}
 
+/* Google reviews */
+.rev-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0}
+.rev-sum b{font-size:1.5rem;font-weight:800}
+.stars{display:inline-block;font-size:1.25rem;line-height:1.2;white-space:nowrap;color:transparent;background:linear-gradient(90deg,var(--orange) var(--fill),#cfd6d9 var(--fill));-webkit-background-clip:text;background-clip:text}
+.revs{display:grid;gap:16px;margin-top:22px}
+@media(min-width:720px){.revs.many{grid-template-columns:1fr 1fr}}
+.rev{background:var(--light);border-radius:var(--radius);padding:22px}
+.revs:not(.many) .rev{max-width:44em}
+.rev-who{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.rev-who img{width:44px;height:44px;border-radius:50%;flex:none}
+.rev-who a{color:var(--charcoal);font-weight:700}
+.rev-who span{display:block;color:#5f676a;font-size:.9rem}
+.rev p{margin:10px 0 0;white-space:pre-line;overflow-wrap:anywhere}
+.rev .more{display:inline-block;margin-top:12px;font-size:.95rem}
+.rev-links{display:flex;flex-wrap:wrap;gap:12px 24px;margin:20px 0 0;font-weight:600}
+.rev-note{font-size:.88rem;color:#5f676a;margin:14px 0 0}
+
 /* Footer */
 footer{background:var(--charcoal);color:#d5dadc;padding:40px 0 30px;font-size:.95rem}
 footer a{color:#fff}
@@ -297,6 +314,20 @@ details p{margin:10px 0;font-size:.9rem}
     <p class="intro">A few of our recent jobs. Photos are our own.</p>
     <div class="chips" id="workChips"></div>
     <div class="jobs" id="workList"></div>
+  </div>
+</section>
+
+<section id="reviews" hidden>
+  <div class="wrap">
+    <div class="kicker">Reviews</div>
+    <h2>What our customers say</h2>
+    <div class="rev-sum" id="revSum"></div>
+    <div class="revs" id="revList"></div>
+    <p class="rev-links">
+      <a id="revAll" href="https://g.page/r/CXtoFlYGp4CoEBM" target="_blank" rel="noopener">See us on Google Maps</a>
+      <a href="https://g.page/r/CXtoFlYGp4CoEBM/review" target="_blank" rel="noopener">Leave us a review</a>
+    </p>
+    <p class="rev-note">Live from <span translate="no">Google Maps</span>. Shows up to 5 reviews, good or bad, in the order Google ranks as most relevant.</p>
   </div>
 </section>
 
@@ -569,6 +600,51 @@ document.getElementById('yr').textContent = new Date().getFullYear();
     render(items, null);
     document.getElementById('work').hidden = false;
   }).catch(function () {});
+})();
+
+// Live Google reviews, via the same script. Asked for only when a visitor scrolls near them, to stay in Google's free allowance.
+(function () {
+  if (FORM_ENDPOINT.indexOf('/exec') === -1) return;
+  var section = document.getElementById('reviews'), trigger = document.getElementById('services');
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function link(url, text, cls) {
+    if (!/^https:\/\//.test(url)) return el('b', cls, text);
+    var a = el('a', cls, text); a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a;
+  }
+  function stars(n) {
+    n = Math.max(0, Math.min(5, Number(n) || 0));
+    var s = el('span', 'stars', '\u2605\u2605\u2605\u2605\u2605');
+    s.style.setProperty('--fill', n * 20 + '%');
+    s.setAttribute('role', 'img'); s.setAttribute('aria-label', n + ' out of 5 stars'); return s;
+  }
+  function card(r) {
+    var c = el('article', 'rev'), who = el('div', 'rev-who'), name = el('div');
+    if (/^https:\/\//.test(r.photo)) {
+      var i = el('img'); i.src = r.photo; i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; who.appendChild(i);
+    }
+    name.appendChild(link(r.profile, r.name)); name.appendChild(el('span', '', r.when));
+    who.appendChild(name); c.appendChild(who); c.appendChild(stars(r.rating));
+    if (r.text) c.appendChild(el('p', '', r.text));
+    if (r.url) c.appendChild(link(r.url, 'Read on Google Maps', 'more'));
+    return c;
+  }
+  function load() {
+    fetch(FORM_ENDPOINT + '?action=reviews').then(function (r) { return r.json(); }).then(function (res) {
+      if (!res || !res.ok || !res.reviews || !res.reviews.length) return;
+      var sum = document.getElementById('revSum'), list = document.getElementById('revList');
+      if (res.rating) { sum.appendChild(el('b', '', res.rating.toFixed(1))); sum.appendChild(stars(res.rating)); }
+      sum.appendChild(el('span', '', 'from ' + res.count + (res.count === 1 ? ' review' : ' reviews') + ' on Google Maps'));
+      if (res.reviews.length > 1) list.classList.add('many');
+      res.reviews.forEach(function (r) { list.appendChild(card(r)); });
+      if (/^https:\/\//.test(res.url)) document.getElementById('revAll').href = res.url;
+      section.hidden = false;
+    }).catch(function () {});
+  }
+  if (!('IntersectionObserver' in window)) { load(); return; }
+  var seen = new IntersectionObserver(function (es) {
+    if (es.some(function (e) { return e.isIntersecting; })) { seen.disconnect(); load(); }
+  });
+  seen.observe(trigger);
 })();
 </script>
 </body>
